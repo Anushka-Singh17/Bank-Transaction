@@ -1,4 +1,6 @@
-const app = require("./src/app");
+const app = require("./app");
+
+const PORT = 2000;
 
 app.listen(PORT , ()=> {
     console.log(`Server is working on http://localhost:${PORT}`);
