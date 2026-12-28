@@ -32,15 +32,53 @@ const userRegisterController = async (req, res) => {
     },
   );
 
-  res.cookies("token" , token)
+  res.cookies("token", token);
   res.send(201).json({
     user: {
-      _id:user._id,
-      email:user.email,
-      name:user.name
+      _id: user._id,
+      email: user.email,
+      name: user.name,
     },
-    token
-  })
+    token,
+  });
+};
+//creating a fun for handling login routes
+const userLoginController = async (req, res) => {
+  const { email, password } = req.body;
+  const user = await userModel.findOne({ email });
+  if (!user) {
+    return res.send(401).json({
+      message: "email or password is not valid !",
+    });
+  }
+
+  const isValidPassword = await user.comparePassword(password);
+  if (!isValidPassword) {
+    res.send(401).json({
+      message: "email or password is not valid !",
+    });
+  }
+
+  const token = jwt.sign(
+    {
+      userId: user._id,
+    },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: "3d",
+    },
+  );
+
+  res.send("token", token);
+
+  res.send(201).json({
+    user: {
+      _id: user._id,
+      email: user.email,
+      name: user.name,
+    },
+    token,
+  });
 };
 //export the fun
 module.exports = {
