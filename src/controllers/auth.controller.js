@@ -22,14 +22,17 @@ const userRegisterController = async (req, res) => {
     user: { id: user._id, email: user.email, name: user.name },
   });
   //making the jwt tokens
-  const token = jwt.sign({
-    userId:user._id
-  } ,
-   process.env.JWT_SECRET , 
-   {
-    expiresIn: "3d"
-   }
-);
+  const token = jwt.sign(
+    {
+      userId: user._id,
+    },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: "3d",
+    },
+  );
+
+  res.cookies("token" , token);
 };
 //export the fun
 module.exports = {
