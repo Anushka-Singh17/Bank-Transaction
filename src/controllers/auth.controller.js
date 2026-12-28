@@ -11,7 +11,7 @@ const userRegisterController = async (req, res) => {
   //if it exists  !
   if (isExists) {
     return res.status(422).json({
-      message: "User already exists with this  email",
+      message: "User already exists with this email",
       status: "failed",
     });
   }
@@ -22,7 +22,14 @@ const userRegisterController = async (req, res) => {
     user: { id: user._id, email: user.email, name: user.name },
   });
   //making the jwt tokens
-  const token = jwt.sign();
+  const token = jwt.sign({
+    userId:user._id
+  } ,
+   process.env.JWT_SECRET , 
+   {
+    expiresIn: "3d"
+   }
+);
 };
 //export the fun
 module.exports = {
