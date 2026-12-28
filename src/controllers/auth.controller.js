@@ -11,7 +11,7 @@ const userRegisterController = async (req, res) => {
   //if it exists  !
   if (isExists) {
     return res.status(422).json({
-      message: "User already exists with email",
+      message: "User already exists with this  email",
       status: "failed",
     });
   }
