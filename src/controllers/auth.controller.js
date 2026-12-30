@@ -6,7 +6,7 @@ const jwt = require("jsonwebtoken");
 const userRegisterController = async (req, res) => {
   // taking the email , pasword , name
   const { email, password, name } = req.body;
-  //checking whether it exists ?
+  //checking whether it exists or not?
   const isExists = await userModel.findOne({ email });
   //if it exists  !
   if (isExists) {
