@@ -15,7 +15,7 @@ const userRegisterController = async (req, res) => {
       status: "failed",
     });
   }
-  // else create a new user
+  // else create a new user ...
   const user = await userModel.create({ email, password, name });
   // and now send it
   res.status(201).json({
