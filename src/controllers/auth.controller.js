@@ -70,7 +70,7 @@ const userLoginController = async (req, res) => {
     },
     process.env.JWT_SECRET,
     {
-      expiresIn: "3d",
+      expiresIn: "2d",
     },
   );
 
