@@ -7,7 +7,7 @@ const jwt = require("jsonwebtoken");
 //creating a fun for handling register routes
 const userRegisterController = async (req, res) => {
   // taking the email , pasword , name
-  const { email, password, name } = req.body;
+  const { email, password, name } = req.body || {};
   //checking whether it exists or not?
   const isExists = await userModel.findOne({ email });
   //if it exists  !
@@ -18,7 +18,16 @@ const userRegisterController = async (req, res) => {
     });
   }
   // else create a new user ...
-  const user = await userModel.create({ email, password, name });
+  let user;
+  try {
+    user = await userModel.create({ email, password, name });
+  } catch (err) {
+    // missing name, short password etc. is the user's mistake -> 400
+    if (err.name === "ValidationError") {
+      return res.status(400).json({ message: err.message, status: "failed" });
+    }
+    throw err;
+  }
   //making the jwt tokens
   const token = jwt.sign(
     {
@@ -30,7 +39,7 @@ const userRegisterController = async (req, res) => {
     },
   );
 
-  res.cookie("token", token);
+  res.cookie("token", token, { httpOnly: true });
   // and now send it (only one response per request)
   res.status(201).json({
     user: {
@@ -40,10 +49,12 @@ const userRegisterController = async (req, res) => {
     },
     token,
   });
+
+  await emailService.sendRegistrationEmail(user.email, user.name);
 };
 //creating a fun for handling login routes
 const userLoginController = async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
   if (!email || !password) {
     return res.status(400).json({
       message: "email and password are required !",
@@ -51,8 +62,6 @@ const userLoginController = async (req, res) => {
   }
   // password has select: false in the model, so ask for it here
   const user = await userModel.findOne({ email }).select("+password");
-  // console.log(user);
-  // console.log(user);
   if (!user) {
     return res.status(401).json({
       message: "Email or Password is not valid !",
@@ -76,7 +85,7 @@ const userLoginController = async (req, res) => {
     },
   );
 
-  res.cookie("token", token);
+  res.cookie("token", token, { httpOnly: true });
 
   res.status(200).json({
     user: {
