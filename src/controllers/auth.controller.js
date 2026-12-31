@@ -53,7 +53,7 @@ const userLoginController = async (req, res) => {
   // console.log(user);
   if (!user) {
     return res.status(401).json({
-      message: "email or password is not valid !",
+      message: "Email or Password is not valid !",
     });
   }
 
