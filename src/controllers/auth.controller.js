@@ -60,7 +60,7 @@ const userLoginController = async (req, res) => {
   const isValidPassword = await user.comparePassword(password);
   if (!isValidPassword) {
     return res.status(401).json({
-      message: "email or password is not valid !",
+      message: "Email or Password is not valid !",
     });
   }
 
