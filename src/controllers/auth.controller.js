@@ -49,7 +49,7 @@ const userLoginController = async (req, res) => {
   }
   // password has select: false in the model, so ask for it here
   const user = await userModel.findOne({ email }).select("+password");
-  console.log(user);
+  // console.log(user);
   // console.log(user);
   if (!user) {
     return res.status(401).json({
