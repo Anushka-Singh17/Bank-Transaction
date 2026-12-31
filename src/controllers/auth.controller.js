@@ -1,5 +1,7 @@
 //User model for Data Base
 const userModel = require("../models/user.model");
+//importing email.service.js
+const emailService = require("../services/email.service");
 //jwt tokens reuired
 const jwt = require("jsonwebtoken");
 //creating a fun for handling register routes
