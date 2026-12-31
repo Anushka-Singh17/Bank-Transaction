@@ -5,7 +5,7 @@ const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
     type: "OAuth2",
-    user: process.env.USER_EMAIL,
+    user: process.env.EMAIL_USER,
     clientId: process.env.CLIENT_ID,
     clientSecret: process.env.CLIENT_SECRET,
     refreshToken: process.env.REFRESH_TOKEN,
@@ -25,7 +25,7 @@ transporter.verify((error, success) => {
 const sendEmail = async (to, subject, text, html) => {
   try {
     const info = await transporter.sendMail({
-      from: `"Backend-Transcation" <${process.env.USER_EMAIL}>`, // sender address
+      from: `"Backend-Transcation" <${process.env.EMAIL_USER}>`, // sender address
       to, // list of receivers
       subject, // Subject line
       text, // plain text body
@@ -49,5 +49,5 @@ const sendRegistrationEmail = async (userEmail, name) => {
 
 
 module.exports = {
-    sendRegistrationEmail
+    sendRegistrationEmail 
 }
