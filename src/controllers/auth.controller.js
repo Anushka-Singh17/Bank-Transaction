@@ -17,10 +17,6 @@ const userRegisterController = async (req, res) => {
   }
   // else create a new user ...
   const user = await userModel.create({ email, password, name });
-  // and now send it
-  res.status(201).json({
-    user: { id: user._id, email: user.email, name: user.name },
-  });
   //making the jwt tokens
   const token = jwt.sign(
     {
@@ -32,8 +28,9 @@ const userRegisterController = async (req, res) => {
     },
   );
 
-  res.cookies("token", token);
-  res.send(201).json({
+  res.cookie("token", token);
+  // and now send it (only one response per request)
+  res.status(201).json({
     user: {
       _id: user._id,
       email: user.email,
@@ -45,16 +42,22 @@ const userRegisterController = async (req, res) => {
 //creating a fun for handling login routes
 const userLoginController = async (req, res) => {
   const { email, password } = req.body;
-  const user = await userModel.findOne({ email });
+  if (!email || !password) {
+    return res.status(400).json({
+      message: "email and password are required !",
+    });
+  }
+  // password has select: false in the model, so ask for it here
+  const user = await userModel.findOne({ email }).select("+password");
   if (!user) {
-    return res.send(401).json({
+    return res.status(401).json({
       message: "email or password is not valid !",
     });
   }
 
   const isValidPassword = await user.comparePassword(password);
   if (!isValidPassword) {
-    res.send(401).json({
+    return res.status(401).json({
       message: "email or password is not valid !",
     });
   }
@@ -69,9 +72,9 @@ const userLoginController = async (req, res) => {
     },
   );
 
-  res.send("token", token);
+  res.cookie("token", token);
 
-  res.send(201).json({
+  res.status(200).json({
     user: {
       _id: user._id,
       email: user.email,
@@ -83,4 +86,5 @@ const userLoginController = async (req, res) => {
 //export the fun
 module.exports = {
   userRegisterController,
+  userLoginController,
 };
